@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Click any poster to set a **rating (0–100)** and **review**. Ratings are stored in **Supabase** (online, synced across devices). The site is protected by a simple password.
+Click any poster to set a **rating (0–100)** and **review**. Ratings are stored in **Supabase** (online, synced across devices). Anyone can browse; saving needs the owner's Supabase sign-in, which the database enforces.
 
 See [`docs/cloud-setup.md`](docs/cloud-setup.md) for the one-time Supabase + GitHub secrets steps (no terminal).
 

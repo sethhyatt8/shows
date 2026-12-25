@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { isEditUnlocked } from '../lib/appAuth'
+import { isSignedIn } from '../lib/appAuth'
 import {
   defaultEntry,
   mergeEntries,
@@ -62,6 +62,12 @@ async function fetchReviewsFromCloud(): Promise<{
 }
 
 function cloudSaveHint(message: string): string {
+  if (
+    message.includes('row-level security') ||
+    message.includes('permission denied')
+  ) {
+    return 'Not saved. This account is not allowed to edit the ratings. Sign out, then sign in with the owner account.'
+  }
   if (message.includes('does not exist') || message.includes('show_reviews')) {
     return 'Could not sync to the cloud. Create the show_reviews table in Supabase (see supabase/show-reviews.sql).'
   }
@@ -137,8 +143,8 @@ export function useReviews(enabled: boolean) {
       patch: Partial<Pick<ShowReview, 'rating' | 'review' | 'status'>>,
       fallbackStatus: WatchStatus = 'watching',
     ) => {
-      if (!isEditUnlocked()) {
-        throw new Error('Click Edit and enter the password before saving.')
+      if (!(await isSignedIn())) {
+        throw new Error('Click Edit and sign in before saving.')
       }
 
       const existing = reviews[showId] ?? defaultEntry(fallbackStatus)

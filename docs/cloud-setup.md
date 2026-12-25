@@ -1,27 +1,27 @@
 # One-time cloud setup (no terminal)
 
-Your ratings live in **Supabase** (same kind of setup as the Emily calendar). **Anyone can browse** the site; the password is only for **editing** your ratings and reviews.
+Your ratings live in **Supabase** (same kind of setup as the Emily calendar). **Anyone can browse** the site. Only **your account** can change ratings and reviews, and the database enforces that.
 
-## 1. Create the reviews table
+## Locking an existing site
 
-1. Open [Supabase](https://supabase.com/dashboard) and open the **same project** you use for Emily (or a new one).
-2. Go to **SQL Editor** → **New query**.
-3. Paste the contents of [`supabase/show-reviews.sql`](../supabase/show-reviews.sql) and click **Run**.
+Do these in order. If you run the lock (step 4) before the new version is live, you can't save until it is.
 
-## 2. GitHub secrets (so the live site can connect)
+1. **Create your account.** In [Supabase](https://supabase.com/dashboard), open the project, then **Authentication** → **Users** → **Add user** → **Create new user**. Enter your email and a new password, and tick **Auto Confirm User**. Don't reuse the old site password, because it was checked inside the public page.
+2. **Put the new version live** by merging it to `main`.
+3. **Check it.** Open the site, click **Edit**, sign in, and save a rating.
+4. **Lock the table.** In **SQL Editor** → **New query**, paste [`supabase/lock-show-reviews.sql`](../supabase/lock-show-reviews.sql), replace `OWNER_EMAIL` with your email, and click **Run**. It first copies the ratings to a private table, `show_reviews_backup`.
+5. **Check it again.** Save another rating while signed in.
 
-In GitHub: **shows** repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
+## Setting up from scratch
 
-Add these three (same names exactly):
+1. In **SQL Editor** → **New query**, paste [`supabase/show-reviews.sql`](../supabase/show-reviews.sql) and click **Run**.
+2. In GitHub: **shows** repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Add these two (same names exactly):
 
-| Secret name | Value |
-|-------------|--------|
-| `VITE_SUPABASE_URL` | From Supabase → **Project Settings** → **API** → Project URL |
-| `VITE_SUPABASE_ANON_KEY` | From the same page → `anon` / publishable key |
-| `VITE_APP_PASSWORD` | Your site password |
+   | Secret name | Value |
+   |-------------|--------|
+   | `VITE_SUPABASE_URL` | From Supabase → **Project Settings** → **API** → Project URL |
+   | `VITE_SUPABASE_ANON_KEY` | From the same page → `anon` / publishable key |
 
-After you save the secrets, push any change to `main` or re-run the **Deploy to GitHub Pages** workflow. The live site will then save reviews to the cloud.
+3. Follow the steps under "Locking an existing site".
 
-## Security note
-
-The password only hides the app UI. Someone very technical could still talk to Supabase directly unless you add stricter database rules later. For a personal TV list, that is usually fine.
+The publishable key is meant to be public. The rules on the table are what protect the ratings. The old `VITE_APP_PASSWORD` secret is no longer used and can be deleted.

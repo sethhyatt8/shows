@@ -1,17 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import {
-  checkPassword,
-  passwordConfigured,
-  unlockEditing,
-} from '../lib/appAuth'
+import { signIn } from '../lib/appAuth'
 
 type Props = {
   onClose: () => void
-  onUnlocked: () => void
 }
 
-export function EditPasswordPrompt({ onClose, onUnlocked }: Props) {
-  const [value, setValue] = useState('')
+export function SignInPrompt({ onClose }: Props) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [checking, setChecking] = useState(false)
 
@@ -25,20 +21,14 @@ export function EditPasswordPrompt({ onClose, onUnlocked }: Props) {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!passwordConfigured()) {
-      setError('Editing is not configured on this build.')
-      return
-    }
     setChecking(true)
     setError('')
     try {
-      const ok = await checkPassword(value)
-      if (!ok) {
-        setError('Wrong password.')
+      const message = await signIn(email, password)
+      if (message) {
+        setError(message)
         return
       }
-      unlockEditing()
-      onUnlocked()
       onClose()
     } finally {
       setChecking(false)
@@ -51,7 +41,7 @@ export function EditPasswordPrompt({ onClose, onUnlocked }: Props) {
         className="modal__panel gate__panel gate__panel--compact"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="edit-password-title"
+        aria-labelledby="sign-in-title"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -62,22 +52,39 @@ export function EditPasswordPrompt({ onClose, onUnlocked }: Props) {
         >
           ×
         </button>
-        <h2 id="edit-password-title" className="gate__title">
-          Edit reviews
+        <h2 id="sign-in-title" className="gate__title">
+          Sign in to edit
         </h2>
         <form className="gate__form" onSubmit={handleSubmit}>
-          <label className="gate__label" htmlFor="edit-password">
+          <label className="gate__label" htmlFor="sign-in-email">
+            Email
+          </label>
+          <input
+            id="sign-in-email"
+            className="gate__input"
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            disabled={checking}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setError('')
+            }}
+          />
+          <label className="gate__label" htmlFor="sign-in-password">
             Password
           </label>
           <input
-            id="edit-password"
+            id="sign-in-password"
             className="gate__input"
             type="password"
             autoComplete="current-password"
-            value={value}
+            required
+            value={password}
             disabled={checking}
             onChange={(e) => {
-              setValue(e.target.value)
+              setPassword(e.target.value)
               setError('')
             }}
           />
@@ -87,7 +94,7 @@ export function EditPasswordPrompt({ onClose, onUnlocked }: Props) {
             </p>
           ) : null}
           <button type="submit" className="gate__submit" disabled={checking}>
-            {checking ? 'Checking…' : 'Unlock editing'}
+            {checking ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
       </div>

@@ -35,11 +35,4 @@ drop policy if exists "anon delete show_reviews" on public.show_reviews;
 create policy "anon read show_reviews"
 on public.show_reviews for select to anon, authenticated using (true);
 
-create policy "anon insert show_reviews"
-on public.show_reviews for insert to anon, authenticated with check (true);
-
-create policy "anon update show_reviews"
-on public.show_reviews for update to anon, authenticated using (true) with check (true);
-
-create policy "anon delete show_reviews"
-on public.show_reviews for delete to anon, authenticated using (true);
+-- Visitors can only read. Run lock-show-reviews.sql next to let the owner save.
