@@ -11,4 +11,10 @@ const supabaseAnonKey = (
 
 export const supabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    // Other apps on this github.io address use the same Supabase project. A
+    // separate key keeps a Shows sign-in from also signing those apps in.
+    storageKey: 'shows-auth',
+  },
+})

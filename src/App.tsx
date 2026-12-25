@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import libraryFile from './data/library.json'
-import { EditPasswordPrompt } from './components/EditPasswordPrompt'
 import {
   ShowCollection,
   type SortMode,
 } from './components/ShowCollection'
 import { ShowDetailModal } from './components/ShowDetailModal'
+import { SignInPrompt } from './components/SignInPrompt'
 import { useReviews } from './hooks/useReviews'
-import { isEditUnlocked, lockEditing } from './lib/appAuth'
+import { onSignedInChange, signOut } from './lib/appAuth'
 import type { StatusFilter } from './lib/statuses'
 import type {
   LibraryFile,
@@ -33,44 +33,31 @@ export default function App() {
   const [sortMode, setSortMode] = useState<SortMode>('rating')
 
   const [selected, setSelected] = useState<LibraryTvItem | null>(null)
-  const [canEdit, setCanEdit] = useState(isEditUnlocked)
-  const [showPasswordPrompt, setShowPasswordPrompt] = useState(false)
+  const [canEdit, setCanEdit] = useState(false)
+  const [showSignIn, setShowSignIn] = useState(false)
 
-  useEffect(() => {
-    const sync = () => setCanEdit(isEditUnlocked())
-    window.addEventListener('shows-edit-unlock', sync)
-    window.addEventListener('storage', sync)
-    return () => {
-      window.removeEventListener('shows-edit-unlock', sync)
-      window.removeEventListener('storage', sync)
-    }
-  }, [])
+  useEffect(() => onSignedInChange(setCanEdit), [])
 
   const { reviews, getReview, saveReview, ready, error: reviewsError } =
     useReviews(true)
 
   function requestEdit() {
     if (canEdit) return
-    setShowPasswordPrompt(true)
-  }
-
-  function stopEditing() {
-    lockEditing()
-    setCanEdit(false)
+    setShowSignIn(true)
   }
 
   return (
     <div className="app">
       <header className="app__header">
         {canEdit ? (
-          <button type="button" className="app__lock" onClick={stopEditing}>
-            Stop editing
+          <button type="button" className="app__lock" onClick={() => void signOut()}>
+            Sign out
           </button>
         ) : (
           <button
             type="button"
             className="app__lock"
-            onClick={() => setShowPasswordPrompt(true)}
+            onClick={() => setShowSignIn(true)}
           >
             Edit
           </button>
@@ -112,12 +99,7 @@ export default function App() {
         />
       ) : null}
 
-      {showPasswordPrompt ? (
-        <EditPasswordPrompt
-          onClose={() => setShowPasswordPrompt(false)}
-          onUnlocked={() => setCanEdit(true)}
-        />
-      ) : null}
+      {showSignIn ? <SignInPrompt onClose={() => setShowSignIn(false)} /> : null}
 
       <footer className="app__footer">
         <a
